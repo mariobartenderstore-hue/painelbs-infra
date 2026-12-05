@@ -16,7 +16,10 @@ copiar() {
   else
     rm -f "$dir/banco/$D.dump.tmp"; log "$nome: ERRO na cópia do banco"
   fi
-  # guarda 14 dias
+  # guarda 14 dias de cópias diárias; a do dia 1º de cada mês vai também para "mensal", que nunca é apagada
+  if [ "$(date +%d)" = "01" ] && [ -f "$dir/banco/$D.dump" ]; then
+    mkdir -p "$dir/mensal"; cp -n "$dir/banco/$D.dump" "$dir/mensal/$(date +%Y-%m).dump"
+  fi
   find "$dir/banco" -name '*.dump' -mtime +14 -delete
   # anexos: lista do banco e baixa só o que falta ou mudou de tamanho
   if psql "$CON" -At -F '|' -c "select bucket_id, name, coalesce(metadata->>'size','') from storage.objects where name not like '%.emptyFolderPlaceholder'" > "/tmp/lista_$nome" 2>>"$LOG"; then
@@ -30,4 +33,5 @@ copiar() {
 log "início"
 copiar hub "$HUB_REF" "$HUB_DB_SENHA" "$HUB_SERVICE_KEY"
 copiar crm "$CRM_REF" "$CRM_DB_SENHA" "$CRM_SERVICE_KEY"
+copiar people "$PEOPLE_REF" "$PEOPLE_DB_SENHA" "$PEOPLE_SERVICE_KEY"
 log "fim · espaço em disco: $(df -h /backups | tail -1 | awk '{print $4" livres de "$2}')"

@@ -1,5 +1,5 @@
-# Cópia de segurança diária dos bancos Supabase (Hub e CRM/Compras/Follow-Up) e dos anexos, guardada na VPS.
-# Roda às 03h (Brasília) e uma vez ao subir. Banco: 14 dias de cópias. Anexos: espelho (só baixa o que é novo).
+# Cópia de segurança diária dos bancos Supabase (Hub, CRM/Compras/Follow-Up/Central e People) e dos anexos, guardada na VPS.
+# Roda às 03h (Brasília) e uma vez ao subir. Banco: 14 dias de cópias + uma por mês guardada para sempre (pasta mensal). Anexos: espelho (só baixa o que é novo, nunca apaga).
 # Usa o usuário backup_leitura (só leitura). Senhas e chaves: env.age (criptografado).
 services:
   backup:
