@@ -1,4 +1,4 @@
-# Central de Grupos — https://labmedia.painelbs.com.br (painel)
+# Central de Grupos — https://labmedia.painelbs.com.br (painel) e https://oferta.bartenderstore.com.br (links curtos)
 # Imagem gerada pelo GitHub Actions do repositório centraldegruposbs. Banco: crm-bs, área "central". Segredos: env.age.
 services:
   app:
@@ -14,7 +14,7 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: n8n-traefik_app_network
-      traefik.http.routers.central.rule: Host(`labmedia.painelbs.com.br`)
+      traefik.http.routers.central.rule: Host(`labmedia.painelbs.com.br`) || Host(`oferta.bartenderstore.com.br`)
       traefik.http.routers.central.entrypoints: websecure
       traefik.http.routers.central.tls.certresolver: le
       traefik.http.services.central.loadbalancer.server.port: "3000"
