@@ -1,12 +1,14 @@
 #!/bin/bash
 # Roda a cada 2 min pelo cron: para cada app em apps/, abre os segredos e sobe a versão mais nova da imagem.
 set -uo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 cd /opt/painelbs
 for d in apps/*/; do
   app=$(basename "$d")
   [ -f "$d/compose.yml" ] || continue
   if [ -f "$d/env.age" ]; then
-    age -d -i /root/.painelbs/age.key -o "/opt/painelbs-segredos/$app.env.tmp" "$d/env.age" && mv "/opt/painelbs-segredos/$app.env.tmp" "/opt/painelbs-segredos/$app.env" && chmod 600 "/opt/painelbs-segredos/$app.env"
+    age -d -i /root/.painelbs/age.key -o "/opt/painelbs-segredos/$app.env.tmp" "$d/env.age" || echo "[$(date +%F' '%T)] $app: ERRO ao abrir env.age"
+    [ -s "/opt/painelbs-segredos/$app.env.tmp" ] && mv "/opt/painelbs-segredos/$app.env.tmp" "/opt/painelbs-segredos/$app.env" && chmod 600 "/opt/painelbs-segredos/$app.env"
   fi
   touch "/opt/painelbs-segredos/$app.env"
   docker compose -p "$app" -f "$d/compose.yml" pull -q 2>&1 | grep -v "^$" || true
