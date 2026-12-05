@@ -1,0 +1,15 @@
+# Cópia de segurança diária dos bancos Supabase (Hub e CRM/Compras/Follow-Up) e dos anexos, guardada na VPS.
+# Roda às 03h (Brasília) e uma vez ao subir. Banco: 14 dias de cópias. Anexos: espelho (só baixa o que é novo).
+# Usa o usuário backup_leitura (só leitura). Senhas e chaves: env.age (criptografado).
+services:
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: /opt/painelbs-segredos/backup.env
+    environment:
+      TZ: America/Sao_Paulo
+    mem_limit: 256m
+    volumes:
+      - /opt/painelbs/apps/backup:/scripts:ro
+      - /opt/painelbs-backups:/backups
+    entrypoint: ["/bin/sh", "/scripts/iniciar.sh"]
