@@ -1,0 +1,24 @@
+# Follow-Up Hub (CRM) — https://crm.painelbs.com.br
+# Imagem gerada pelo GitHub Actions do repositório followupbs. Segredos: env.age (criptografado).
+services:
+  app:
+    image: ghcr.io/mariobartenderstore-hue/followupbs:latest
+    restart: unless-stopped
+    env_file: /opt/painelbs-segredos/followup.env
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+      NODE_ENV: production
+    mem_limit: 400m
+    networks: [traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: n8n-traefik_app_network
+      traefik.http.routers.followup.rule: Host(`crm.painelbs.com.br`)
+      traefik.http.routers.followup.entrypoints: websecure
+      traefik.http.routers.followup.tls.certresolver: le
+      traefik.http.services.followup.loadbalancer.server.port: "3000"
+networks:
+  traefik:
+    external: true
+    name: n8n-traefik_app_network
