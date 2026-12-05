@@ -1,0 +1,24 @@
+# Central de Grupos — https://labmedia.painelbs.com.br (painel)
+# Imagem gerada pelo GitHub Actions do repositório centraldegruposbs. Banco: crm-bs, área "central". Segredos: env.age.
+services:
+  app:
+    image: ghcr.io/mariobartenderstore-hue/centraldegruposbs:latest
+    restart: unless-stopped
+    env_file: /opt/painelbs-segredos/central.env
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+      NODE_ENV: production
+    mem_limit: 300m
+    networks: [traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: n8n-traefik_app_network
+      traefik.http.routers.central.rule: Host(`labmedia.painelbs.com.br`)
+      traefik.http.routers.central.entrypoints: websecure
+      traefik.http.routers.central.tls.certresolver: le
+      traefik.http.services.central.loadbalancer.server.port: "3000"
+networks:
+  traefik:
+    external: true
+    name: n8n-traefik_app_network
