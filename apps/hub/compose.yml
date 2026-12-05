@@ -1,0 +1,23 @@
+# Hub de Pedidos — https://hub.painelbs.com.br
+# Imagem gerada pelo GitHub Actions do repositório hub-bartender-store. Só valores públicos: não tem segredo de servidor.
+services:
+  app:
+    image: ghcr.io/mariobartenderstore-hue/hub-bartender-store:latest
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+      NODE_ENV: production
+    mem_limit: 300m
+    networks: [traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: n8n-traefik_app_network
+      traefik.http.routers.hub.rule: Host(`hub.painelbs.com.br`)
+      traefik.http.routers.hub.entrypoints: websecure
+      traefik.http.routers.hub.tls.certresolver: le
+      traefik.http.services.hub.loadbalancer.server.port: "3000"
+networks:
+  traefik:
+    external: true
+    name: n8n-traefik_app_network

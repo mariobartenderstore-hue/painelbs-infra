@@ -1,0 +1,23 @@
+# Compras — https://compras.painelbs.com.br
+# Imagem gerada pelo GitHub Actions do repositório compras-bs. Só valores públicos: não tem segredo de servidor.
+services:
+  app:
+    image: ghcr.io/mariobartenderstore-hue/compras-bs:latest
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+      NODE_ENV: production
+    mem_limit: 300m
+    networks: [traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: n8n-traefik_app_network
+      traefik.http.routers.compras.rule: Host(`compras.painelbs.com.br`)
+      traefik.http.routers.compras.entrypoints: websecure
+      traefik.http.routers.compras.tls.certresolver: le
+      traefik.http.services.compras.loadbalancer.server.port: "3000"
+networks:
+  traefik:
+    external: true
+    name: n8n-traefik_app_network
