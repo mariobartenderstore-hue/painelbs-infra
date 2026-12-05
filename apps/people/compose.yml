@@ -1,0 +1,29 @@
+# Hub People (RH e colaboradores) — https://people.painelbs.com.br
+# Banco próprio e isolado: Supabase people-bs. Imagem do repositório treinamentovendedoresbs. Segredos: env.age.
+services:
+  app:
+    image: ghcr.io/mariobartenderstore-hue/hub-people:latest
+    restart: unless-stopped
+    env_file: /opt/painelbs-segredos/people.env
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+      NODE_ENV: production
+    mem_limit: 400m
+    networks: [traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: n8n-traefik_app_network
+      traefik.http.routers.people.rule: Host(`people.painelbs.com.br`)
+      traefik.http.routers.people.entrypoints: websecure
+      traefik.http.routers.people.tls.certresolver: le
+      traefik.http.routers.people.middlewares: people-seguranca
+      traefik.http.middlewares.people-seguranca.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.people-seguranca.headers.frameDeny: "true"
+      traefik.http.middlewares.people-seguranca.headers.contentTypeNosniff: "true"
+      traefik.http.middlewares.people-seguranca.headers.referrerPolicy: strict-origin-when-cross-origin
+      traefik.http.services.people.loadbalancer.server.port: "3000"
+networks:
+  traefik:
+    external: true
+    name: n8n-traefik_app_network
