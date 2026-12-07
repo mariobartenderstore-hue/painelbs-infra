@@ -4,7 +4,9 @@ services:
   app:
     image: ghcr.io/mariobartenderstore-hue/hub-people:latest
     restart: unless-stopped
-    env_file: /opt/painelbs-segredos/people.env
+    env_file:
+      - /opt/painelbs-segredos/people.env
+      - /opt/painelbs-segredos/people.extra.env
     environment:
       PORT: "3000"
       HOST: 0.0.0.0

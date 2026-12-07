@@ -4,7 +4,9 @@ services:
   app:
     image: ghcr.io/mariobartenderstore-hue/centraldegruposbs:latest
     restart: unless-stopped
-    env_file: /opt/painelbs-segredos/central.env
+    env_file:
+      - /opt/painelbs-segredos/central.env
+      - /opt/painelbs-segredos/central.extra.env
     environment:
       PORT: "3000"
       HOST: 0.0.0.0
