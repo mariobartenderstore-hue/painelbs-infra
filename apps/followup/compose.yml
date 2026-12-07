@@ -4,7 +4,9 @@ services:
   app:
     image: ghcr.io/mariobartenderstore-hue/followupbs:latest
     restart: unless-stopped
-    env_file: /opt/painelbs-segredos/followup.env
+    env_file:
+      - /opt/painelbs-segredos/followup.env
+      - /opt/painelbs-segredos/followup.extra.env
     environment:
       PORT: "3000"
       HOST: 0.0.0.0

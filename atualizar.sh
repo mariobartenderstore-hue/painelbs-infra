@@ -11,6 +11,12 @@ for d in apps/*/; do
     [ -s "/opt/painelbs-segredos/$app.env.tmp" ] && mv "/opt/painelbs-segredos/$app.env.tmp" "/opt/painelbs-segredos/$app.env" && chmod 600 "/opt/painelbs-segredos/$app.env"
   fi
   touch "/opt/painelbs-segredos/$app.env"
+  # segredos extras (opcional): env.extra.age -> $app.extra.env, somado ao env principal pelo compose
+  if [ -f "$d/env.extra.age" ]; then
+    age -d -i /root/.painelbs/age.key -o "/opt/painelbs-segredos/$app.extra.env.tmp" "$d/env.extra.age" || echo "[$(date +%F' '%T)] $app: ERRO ao abrir env.extra.age"
+    [ -s "/opt/painelbs-segredos/$app.extra.env.tmp" ] && mv "/opt/painelbs-segredos/$app.extra.env.tmp" "/opt/painelbs-segredos/$app.extra.env" && chmod 600 "/opt/painelbs-segredos/$app.extra.env"
+  fi
+  touch "/opt/painelbs-segredos/$app.extra.env"
   docker compose -p "$app" -f "$d/compose.yml" pull -q 2>&1 | grep -v "^$" || true
   docker compose -p "$app" -f "$d/compose.yml" up -d --remove-orphans 2>&1 | grep -vE "Running|Up-to-date|^$" | sed "s/^/[$(date +%F' '%T)] $app: /" || true
 done
