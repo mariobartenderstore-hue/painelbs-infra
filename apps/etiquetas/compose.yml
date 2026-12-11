@@ -1,0 +1,25 @@
+# Etiqueta Certa — https://etiquetas.painelbs.com.br (ajustes de preço, tarefas das lojas e gerador de etiquetas)
+# Imagem gerada pelo GitHub Actions do repositório etiquetabs. Banco: crm-bs, área "etiquetas". Segredos: env.age.
+services:
+  app:
+    image: ghcr.io/mariobartenderstore-hue/etiquetabs:latest
+    restart: unless-stopped
+    env_file:
+      - /opt/painelbs-segredos/etiquetas.env
+    environment:
+      PORT: "3000"
+      HOST: 0.0.0.0
+      NODE_ENV: production
+    mem_limit: 300m
+    networks: [traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: n8n-traefik_app_network
+      traefik.http.routers.etiquetas.rule: Host(`etiquetas.painelbs.com.br`)
+      traefik.http.routers.etiquetas.entrypoints: websecure
+      traefik.http.routers.etiquetas.tls.certresolver: le
+      traefik.http.services.etiquetas.loadbalancer.server.port: "3000"
+networks:
+  traefik:
+    external: true
+    name: n8n-traefik_app_network
