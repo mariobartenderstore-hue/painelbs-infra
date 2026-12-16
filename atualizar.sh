@@ -17,6 +17,15 @@ for d in apps/*/; do
     [ -s "/opt/painelbs-segredos/$app.extra.env.tmp" ] && mv "/opt/painelbs-segredos/$app.extra.env.tmp" "/opt/painelbs-segredos/$app.extra.env" && chmod 600 "/opt/painelbs-segredos/$app.extra.env"
   fi
   touch "/opt/painelbs-segredos/$app.extra.env"
+  # outros segredos (opcional): env.<nome>.age -> $app.<nome>.env (ex.: central/env.listmonk.age -> central.listmonk.env)
+  for f in "$d"env.*.age; do
+    [ -f "$f" ] || continue
+    nome=$(basename "$f" .age); nome=${nome#env.}
+    [ "$nome" = "extra" ] && continue
+    age -d -i /root/.painelbs/age.key -o "/opt/painelbs-segredos/$app.$nome.env.tmp" "$f" || echo "[$(date +%F' '%T)] $app: ERRO ao abrir env.$nome.age"
+    [ -s "/opt/painelbs-segredos/$app.$nome.env.tmp" ] && mv "/opt/painelbs-segredos/$app.$nome.env.tmp" "/opt/painelbs-segredos/$app.$nome.env" && chmod 600 "/opt/painelbs-segredos/$app.$nome.env"
+    touch "/opt/painelbs-segredos/$app.$nome.env"
+  done
   docker compose -p "$app" -f "$d/compose.yml" pull -q 2>&1 | grep -v "^$" || true
   docker compose -p "$app" -f "$d/compose.yml" up -d --remove-orphans 2>&1 | grep -vE "Running|Up-to-date|^$" | sed "s/^/[$(date +%F' '%T)] $app: /" || true
 done

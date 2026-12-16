@@ -1,5 +1,5 @@
-# Central de Grupos — https://labmedia.painelbs.com.br (painel) e https://oferta.bartenderstore.com.br (links curtos)
-# Imagem gerada pelo GitHub Actions do repositório centraldegruposbs. Banco: crm-bs, área "central". Segredos: env.age.
+# LabMedia (Central de Grupos + E-mails) — https://labmedia.painelbs.com.br (painel) e https://oferta.bartenderstore.com.br (links curtos)
+# Imagem gerada pelo GitHub Actions do repositório centraldegruposbs. Banco: crm-bs, área "central". Segredos: env.age, env.extra.age e env.listmonk.age (chave do Listmonk do módulo E-mails).
 services:
   app:
     image: ghcr.io/mariobartenderstore-hue/centraldegruposbs:latest
@@ -7,6 +7,7 @@ services:
     env_file:
       - /opt/painelbs-segredos/central.env
       - /opt/painelbs-segredos/central.extra.env
+      - /opt/painelbs-segredos/central.listmonk.env
     environment:
       PORT: "3000"
       HOST: 0.0.0.0
