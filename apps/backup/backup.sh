@@ -10,7 +10,7 @@ copiar() {
   dir=/backups/$nome; mkdir -p "$dir/banco" "$dir/arquivos"
   CON="host=aws-0-sa-east-1.pooler.supabase.com port=5432 dbname=postgres user=backup_leitura.$ref sslmode=require"
   export PGPASSWORD="$senha"
-  if pg_dump "$CON" -Fc -n public -n auth -n storage -n cron --no-owner --no-privileges -f "$dir/banco/$D.dump.tmp" 2>>"$LOG"; then
+  if pg_dump "$CON" -Fc -n public -n auth -n storage -n cron -n central -n etiquetas --no-owner --no-privileges -f "$dir/banco/$D.dump.tmp" 2>>"$LOG"; then
     mv "$dir/banco/$D.dump.tmp" "$dir/banco/$D.dump"
     log "$nome: banco OK ($(du -h "$dir/banco/$D.dump" | cut -f1))"
   else
