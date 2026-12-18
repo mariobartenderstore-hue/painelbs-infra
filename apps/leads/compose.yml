@@ -1,5 +1,5 @@
 # Captura de leads da newsletter: lê a caixa newsletter@bartenderstore.com.br (HostGator, IMAP, só leitura)
-# a cada 5 min, pega o e-mail de cada aviso "Newsletter" do popup da loja e inscreve no Listmonk.
+# a cada 1 hora, pega o e-mail de cada aviso "Newsletter" do popup da loja e inscreve no Listmonk.
 # Segredos: env.age (IMAP_USER, IMAP_PASS, IMAP_HOST) + a chave do Listmonk do LabMedia (central.listmonk.env).
 services:
   leads:
@@ -12,7 +12,7 @@ services:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: "1"
       LEADS_LISTA: "Newsletter site"
-      INTERVALO_SEG: "300"
+      INTERVALO_SEG: "3600"
     mem_limit: 96m
     volumes:
       - /opt/painelbs/apps/leads:/scripts:ro
