@@ -1,0 +1,24 @@
+# Prospecção — buscador do Google Maps (open source: github.com/gosom/google-maps-scraper, licença MIT).
+# Só rede interna: NÃO tem endereço público nem senha, por isso nenhum label do Traefik.
+# Quem usa é o painel do vendedor (crm.painelbs.com.br), chamando http://prospeccao_buscador:8080 por dentro da VPS.
+# Ritmo baixo de propósito (1 navegador por vez) para não chamar atenção do Google nem pesar na VPS.
+services:
+  buscador:
+    image: gosom/google-maps-scraper:v1.18.2
+    container_name: prospeccao_buscador
+    restart: unless-stopped
+    command: ["-data-folder", "/gmapsdata", "-c", "1", "-addr", ":8080"]
+    mem_limit: 1g
+    cpus: 1.0
+    shm_size: 512m
+    volumes:
+      - dados:/gmapsdata
+    networks: [traefik]
+    labels:
+      traefik.enable: "false"
+networks:
+  traefik:
+    external: true
+    name: n8n-traefik_app_network
+volumes:
+  dados:
