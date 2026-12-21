@@ -6,9 +6,9 @@ D=$(date +%Y-%m-%d_%H%M)
 log() { echo "[$(date '+%F %T')] $*" >> "$LOG"; }
 
 copiar() {
-  nome=$1; ref=$2; senha=$3; chave=$4
+  nome=$1; ref=$2; senha=$3; chave=$4; pooler=${5:-aws-0-sa-east-1.pooler.supabase.com}
   dir=/backups/$nome; mkdir -p "$dir/banco" "$dir/arquivos"
-  CON="host=aws-0-sa-east-1.pooler.supabase.com port=5432 dbname=postgres user=backup_leitura.$ref sslmode=require"
+  CON="host=$pooler port=5432 dbname=postgres user=backup_leitura.$ref sslmode=require"
   export PGPASSWORD="$senha"
   if pg_dump "$CON" -Fc -n public -n auth -n storage -n cron -n central -n etiquetas --no-owner --no-privileges -f "$dir/banco/$D.dump.tmp" 2>>"$LOG"; then
     mv "$dir/banco/$D.dump.tmp" "$dir/banco/$D.dump"
@@ -33,5 +33,6 @@ copiar() {
 log "início"
 copiar hub "$HUB_REF" "$HUB_DB_SENHA" "$HUB_SERVICE_KEY"
 copiar crm "$CRM_REF" "$CRM_DB_SENHA" "$CRM_SERVICE_KEY"
-copiar people "$PEOPLE_REF" "$PEOPLE_DB_SENHA" "$PEOPLE_SERVICE_KEY"
+# o People foi criado depois e ficou no servidor aws-1 do Supabase (Hub e CRM estão no aws-0)
+copiar people "$PEOPLE_REF" "$PEOPLE_DB_SENHA" "$PEOPLE_SERVICE_KEY" aws-1-sa-east-1.pooler.supabase.com
 log "fim · espaço em disco: $(df -h /backups | tail -1 | awk '{print $4" livres de "$2}')"
