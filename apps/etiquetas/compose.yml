@@ -1,11 +1,12 @@
 # Etiqueta Certa — https://etiquetas.painelbs.com.br (ajustes de preço, tarefas das lojas e gerador de etiquetas)
-# Imagem gerada pelo GitHub Actions do repositório etiquetabs. Banco: crm-bs, área "etiquetas". Segredos: env.age.
+# Imagem gerada pelo GitHub Actions do repositório etiquetabs. Banco: crm-bs, área "etiquetas". Segredos: env.age + a chave do Listmonk do LabMedia (central.listmonk.env), para o aviso de kits por e-mail.
 services:
   app:
     image: ghcr.io/mariobartenderstore-hue/etiquetabs:latest
     restart: unless-stopped
     env_file:
       - /opt/painelbs-segredos/etiquetas.env
+      - /opt/painelbs-segredos/central.listmonk.env
     environment:
       PORT: "3000"
       HOST: 0.0.0.0
