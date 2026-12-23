@@ -1,0 +1,21 @@
+# Editor de vídeos de produto do LabMedia: olha a fila (crm-bs, central.videos_produto) a cada 1 min e faz um vídeo por vez.
+# Imagem gerada pelo GitHub Actions do repositório centraldegruposbs (servicos/videos). Não abre porta nem endereço na internet.
+# Segredos: usa os do LabMedia (banco e Claude) + videos.env, criado direto na VPS com ELEVENLABS_API_KEY (não há env.age aqui).
+# A VPS tem 2 núcleos e 3,6 GB: o limite de memória e a prioridade baixa protegem os outros sistemas durante a edição.
+services:
+  editor:
+    image: ghcr.io/mariobartenderstore-hue/centraldegruposbs-videos:latest
+    restart: unless-stopped
+    env_file:
+      - /opt/painelbs-segredos/central.env
+      - /opt/painelbs-segredos/central.extra.env
+      - /opt/painelbs-segredos/videos.env
+    environment:
+      TZ: America/Sao_Paulo
+      ELEVENLABS_VOICE_ID: maOXEj6fgVHY73wNaNW1
+    mem_limit: 900m
+    memswap_limit: 1200m
+    cpus: 1.0
+    cpu_shares: 256
+    oom_score_adj: 600
+    stop_grace_period: 30s
