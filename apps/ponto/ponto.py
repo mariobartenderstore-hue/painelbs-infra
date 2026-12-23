@@ -12,7 +12,7 @@ Não usa IA. Só biblioteca padrão. Dados em /dados (SQLite). Status (sem nomes
 import json, os, re, sqlite3, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
-VERSAO = "1.2"
+VERSAO = "1.3"
 BRT = timezone(timedelta(hours=-3))  # Brasil sem horário de verão desde 2019
 E = os.environ.get
 TG_AUTH = E("TANGERINO_AUTH", "")
@@ -29,6 +29,8 @@ ERROS_PARA = re.sub(r"\D", "", E("ALERTA_ERROS") or (DESTINOS[0] if DESTINOS els
 TOLERANCIA = int(E("ATRASO_MIN", "10"))
 TESTE = E("PONTO_TESTE", "")  # "AAAA-MM-DDTHH:MM": manda uma vez um resumo de teste a partir desse horário
 DRY = E("DRY_RUN", "") == "1"
+# folgas da empresa que não estão no calendário de feriados da Sólides (AAAA-MM-DD, separadas por vírgula)
+FOLGAS = {d.strip() for d in (E("FOLGAS_EMPRESA") or "").split(",") if d.strip()}
 AGORA_FIXO = E("PONTO_AGORA", "")  # só para testes locais
 DADOS = E("PONTO_DADOS", "/dados")
 BACKUP_STATUS = E("BACKUP_STATUS", "/backup-status/ultimo.json")  # gravado pelo app de backup (sem dados pessoais)
@@ -303,6 +305,8 @@ def resumo(tipo, ref, teste=False):
         artigo = "no último" if dia.weekday() >= 5 else "na última"
         return f" · não veio {artigo} {nome_dia}" if v is False else ""
 
+    if not hoje and len(fora) < len(pessoas):
+        return cab + "\n\nNenhuma batida de ninguém registrada na Sólides até agora. Se não for folga geral, confira se o ponto está funcionando."
     if tipo == "manha":
         sem, atraso = [], []
         for p in pessoas:
@@ -449,6 +453,8 @@ def verificar_backup():
 
 # ---------------------------------------------------------------- agenda
 def dia_util(d):
+    if d.isoformat() in FOLGAS:
+        return False
     try:
         return d.weekday() < 6 and d.isoformat() not in feriados(d.year)
     except Exception as e:
