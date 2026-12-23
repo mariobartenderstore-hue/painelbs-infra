@@ -12,7 +12,7 @@ Não usa IA. Só biblioteca padrão. Dados em /dados (SQLite). Status (sem nomes
 import json, os, re, sqlite3, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
-VERSAO = "1.1"
+VERSAO = "1.2"
 BRT = timezone(timedelta(hours=-3))  # Brasil sem horário de verão desde 2019
 E = os.environ.get
 TG_AUTH = E("TANGERINO_AUTH", "")
@@ -504,9 +504,8 @@ def ciclo():
             quando = datetime.fromisoformat(TESTE).replace(tzinfo=BRT)
             est = ler_estado()
             if agora_ >= quando and est.get("teste_feito") != TESTE:
-                tipo = "manha" if agora_.hour < 14 else "tarde"
                 try:
-                    alerta(tipo, agora_, teste=True)
+                    alerta("manha", agora_, teste=True)  # o teste usa sempre o resumo da manhã (entradas e atrasos)
                 except Exception as e:
                     erro("teste", e)
                 est = ler_estado()

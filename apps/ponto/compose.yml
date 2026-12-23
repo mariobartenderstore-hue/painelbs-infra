@@ -12,11 +12,12 @@ services:
     environment:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: "1"
-      PONTO_VERSAO: "1.1"
+      PONTO_VERSAO: "1.2"
       PEOPLE_URL: https://dffysvjdsqppkpiavdry.supabase.co
       EVOLUTION_URL: http://127.0.0.1:8080
       EVOLUTION_INSTANCIA: rh
       ATRASO_MIN: "10"
+      PONTO_TESTE: "2026-12-23T14:50"  # manda uma vez um resumo [TESTE] a partir desse horário
     mem_limit: 96m
     volumes:
       - /opt/painelbs/apps/ponto:/scripts:ro
