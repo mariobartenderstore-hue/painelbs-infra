@@ -3,7 +3,7 @@ import json, os, sys, datetime
 
 res, pasta = sys.argv[1], sys.argv[2]
 agora = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
-projetos, problemas, extra = {}, [], {}
+projetos, problemas, extra, testes = {}, [], {}, []
 
 
 def gravar(nome, dados):
@@ -46,6 +46,8 @@ for linha in open(res, encoding="utf-8"):
         else:
             r["motivo"] = " ".join(p[2:])
         gravar("restauracao.json", r)
+    elif p[0] == "restauracao2" and len(p) >= 3:
+        testes.append({"o_que": p[2], "ok": p[1] == "ok", "detalhe": " ".join(p[3:])})
     elif p[0] == "externo":
         e = {"quando": agora, "ok": p[1] == "ok"}
         if e["ok"] and len(p) >= 5:
@@ -61,6 +63,22 @@ for nome in ("hub", "crm", "people"):
     if nome not in projetos:
         problemas.append(f"projeto {nome} não rodou")
 
+if testes:
+    gravar("restauracao2.json", {"quando": agora, "ok": all(t["ok"] for t in testes), "testes": testes})
+for t in (ler("restauracao2.json") or {}).get("testes", []):
+    if not t["ok"]:
+        problemas.append(f"teste de restauração do {t['o_que']} falhou")
+
+# cópia do n8n e da Evolution, feita antes pelo servidor.sh
+serv = ler("servidor.json")
+if not serv:
+    problemas.append("cópia do n8n e da Evolution nunca rodou")
+else:
+    problemas += serv.get("problemas") or []
+    idade = datetime.datetime.now().astimezone() - datetime.datetime.fromisoformat(serv["fim"])
+    if idade > datetime.timedelta(hours=27):
+        problemas.append("cópia do n8n e da Evolution está atrasada")
+
 rest, ext = ler("restauracao.json"), ler("externo.json")
 if rest and not rest.get("ok"):
     problemas.append("teste de restauração do People falhou")
@@ -70,6 +88,6 @@ if extra.get("disco_livre_gb") is not None and extra["disco_livre_gb"] < 5:
     problemas.append(f"disco da VPS com {extra['disco_livre_gb']} GB livres")
 
 status = {"fim": agora, "ok": not problemas, "problemas": problemas, "projetos": projetos, **extra,
-          "restauracao": rest, "externo": ext}
+          "restauracao": rest, "restauracao2": ler("restauracao2.json"), "servidor": serv, "externo": ext}
 gravar("ultimo.json", status)
 print(f"[{agora}] status: {'OK' if not problemas else 'PROBLEMAS: ' + '; '.join(problemas)}")
