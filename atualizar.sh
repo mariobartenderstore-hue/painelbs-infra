@@ -29,6 +29,8 @@ for d in apps/*/; do
   docker compose -p "$app" -f "$d/compose.yml" pull -q 2>&1 | grep -v "^$" || true
   docker compose -p "$app" -f "$d/compose.yml" up -d --remove-orphans 2>&1 | grep -vE "Running|Up-to-date|^$" | sed "s/^/[$(date +%F' '%T)] $app: /" || true
 done
+# cópia diária do n8n e da Evolution (só trabalha uma vez por dia; roda em segundo plano para não atrasar as publicações)
+setsid nohup bash apps/backup/servidor.sh >> /var/log/painelbs.log 2>&1 < /dev/null &
 # limpa imagens antigas uma vez por dia (madrugada)
 [ "$(date +%H%M)" = "0400" ] && docker image prune -af --filter "until=72h" >/dev/null 2>&1
 exit 0
