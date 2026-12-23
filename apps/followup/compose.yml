@@ -20,6 +20,15 @@ services:
       traefik.http.routers.followup.entrypoints: websecure
       traefik.http.routers.followup.tls.certresolver: le
       traefik.http.services.followup.loadbalancer.server.port: "3000"
+      # Travas do navegador, fora do Google e páginas compactadas
+      traefik.http.routers.followup.middlewares: followup-travas,followup-zip
+      traefik.http.middlewares.followup-travas.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.followup-travas.headers.contentTypeNosniff: "true"
+      traefik.http.middlewares.followup-travas.headers.frameDeny: "true"
+      traefik.http.middlewares.followup-travas.headers.referrerPolicy: strict-origin-when-cross-origin
+      traefik.http.middlewares.followup-travas.headers.permissionsPolicy: camera=(), geolocation=(), payment=(), microphone=(self)
+      traefik.http.middlewares.followup-travas.headers.customResponseHeaders.X-Robots-Tag: noindex, nofollow
+      traefik.http.middlewares.followup-zip.compress: "true"
 networks:
   traefik:
     external: true

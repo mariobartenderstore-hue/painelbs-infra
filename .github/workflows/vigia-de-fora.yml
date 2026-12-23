@@ -1,0 +1,35 @@
+# Vigia que roda FORA do servidor: se a VPS inteira cair, ele ainda funciona.
+# A cada 30 min confere os sistemas. Se algo falhar 3 vezes seguidas (em ~4 min), a execução fica
+# vermelha e o GitHub avisa por e-mail quem cuida do repositório. Nenhum segredo é usado aqui.
+name: Vigia de fora
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: vigia
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Conferir os sistemas
+        run: |
+          conferir() {
+            nome=$1; url=$2
+            for i in 1 2 3; do
+              cod=$(curl -sS -o /tmp/r.txt -w '%{http_code}' --max-time 25 "$url" 2>/tmp/e.txt) || cod=sem-resposta
+              case "$cod" in 2*|3*) echo "OK    $nome"; return 0 ;; esac
+              [ "$i" -lt 3 ] && sleep 100
+            done
+            echo "::error title=$nome fora do ar::$nome respondeu $cod $(head -c 200 /tmp/r.txt | grep -ao '"[a-z]*":"falha"' | tr '\n' ' ')"
+            return 1
+          }
+          falhas=0
+          conferir "CRM (banco, fila, WhatsApp e backup)" https://crm.painelbs.com.br/api/public/saude || falhas=1
+          conferir "Hub de Compras" https://compras.painelbs.com.br/ || falhas=1
+          conferir "Etiquetas" https://etiquetas.painelbs.com.br/ || falhas=1
+          conferir "LabMedia" https://labmedia.painelbs.com.br/ || falhas=1
+          conferir "n8n" https://n8n.bartenderstore.com.br/healthz || falhas=1
+          exit $falhas
