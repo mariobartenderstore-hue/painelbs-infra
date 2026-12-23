@@ -12,7 +12,7 @@ Não usa IA. Só biblioteca padrão. Dados em /dados (SQLite). Status (sem nomes
 import json, os, re, sqlite3, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 
-VERSAO = "1.0"
+VERSAO = "1.1"
 BRT = timezone(timedelta(hours=-3))  # Brasil sem horário de verão desde 2019
 E = os.environ.get
 TG_AUTH = E("TANGERINO_AUTH", "")
@@ -31,6 +31,7 @@ TESTE = E("PONTO_TESTE", "")  # "AAAA-MM-DDTHH:MM": manda uma vez um resumo de t
 DRY = E("DRY_RUN", "") == "1"
 AGORA_FIXO = E("PONTO_AGORA", "")  # só para testes locais
 DADOS = E("PONTO_DADOS", "/dados")
+BACKUP_STATUS = E("BACKUP_STATUS", "/backup-status/ultimo.json")  # gravado pelo app de backup (sem dados pessoais)
 
 LEITURAS = ["08:00", "08:30", "09:00", "09:30", "10:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00",
             "14:30", "15:00", "15:30", "16:00", "18:00", "18:30", "18:45", "19:00"]
@@ -414,6 +415,38 @@ def erro(onde, e):
             gravar_estado(est)
 
 
+# ---------------------------------------------------------------- backup da VPS
+def verificar_backup():
+    """Lê o status do backup diário; se falhou ou atrasou, avisa no WhatsApp (uma vez por dia, entre 7h e 22h)."""
+    try:
+        with open(BACKUP_STATUS) as f:
+            b = json.load(f)
+    except FileNotFoundError:
+        status["backup"] = {"situacao": "sem status ainda"}
+        return
+    except Exception as e:
+        status["backup"] = {"situacao": f"erro ao ler: {str(e)[:80]}"}
+        return
+    probs = list(b.get("problemas") or [])
+    try:
+        fim = datetime.fromisoformat(b.get("fim"))
+        if agora() - fim > timedelta(hours=27):
+            probs.insert(0, f"a última cópia foi em {fim.strftime('%d/%m %H:%M')} (atrasada)")
+    except Exception:
+        probs.insert(0, "status do backup sem data")
+    r, x = b.get("restauracao") or {}, b.get("externo") or {}
+    status["backup"] = {"fim": b.get("fim"), "ok": not probs, "problemas": probs[:5], "disco_livre_gb": b.get("disco_livre_gb"),
+                        "restauracao": {k: r.get(k) for k in ("quando", "ok", "pessoas", "ocorrencias", "motivo") if k in r},
+                        "externo": {k: x.get(k) for k in ("quando", "ok", "partes", "mb", "motivo") if k in x}}
+    h = agora()
+    if probs and 7 <= h.hour < 22:
+        est = ler_estado()
+        if est.get("backup_avisado") != h.date().isoformat():
+            if enviar("⚠️ Backup da VPS: " + "; ".join(probs[:3]) + ".", [ERROS_PARA]):
+                est["backup_avisado"] = h.date().isoformat()
+                gravar_estado(est)
+
+
 # ---------------------------------------------------------------- agenda
 def dia_util(d):
     try:
@@ -460,6 +493,12 @@ def alerta(tipo, ref, teste=False):
 def ciclo():
     agora_ = agora()
     hoje = agora_.date()
+    if time.time() - cache.get("backup_visto", 0) > 600:
+        cache["backup_visto"] = time.time()
+        antes = json.dumps(status.get("backup"), sort_keys=True)
+        verificar_backup()
+        if json.dumps(status.get("backup"), sort_keys=True) != antes:
+            gravar_status()
     if TESTE:
         try:
             quando = datetime.fromisoformat(TESTE).replace(tzinfo=BRT)

@@ -1,6 +1,8 @@
 # Cópia de segurança diária dos bancos Supabase (Hub, CRM/Compras/Follow-Up/Central e People) e dos anexos, guardada na VPS.
 # Roda às 03h (Brasília) e uma vez ao subir. Banco: 14 dias de cópias + uma por mês guardada para sempre (pasta mensal). Anexos: espelho (só baixa o que é novo, nunca apaga).
-# Usa o usuário backup_leitura (só leitura). Senhas e chaves: env.age (criptografado).
+# Toda semana (domingo): teste de restauração do People num Postgres temporário e cópia externa criptografada (chave-externa.txt; a privada fica só com o Mario)
+# no bucket privado "backup-externo" do Hub. Status sem dados pessoais em /opt/painelbs-backups/status (o app de ponto avisa no WhatsApp se falhar).
+# Usa o usuário backup_leitura (só leitura). Senhas e chaves: env.age (criptografado). Ao mudar o iniciar.sh, suba BACKUP_VERSAO.
 services:
   backup:
     image: postgres:17-alpine
@@ -8,6 +10,7 @@ services:
     env_file: /opt/painelbs-segredos/backup.env
     environment:
       TZ: America/Sao_Paulo
+      BACKUP_VERSAO: "2"
     mem_limit: 256m
     volumes:
       - /opt/painelbs/apps/backup:/scripts:ro

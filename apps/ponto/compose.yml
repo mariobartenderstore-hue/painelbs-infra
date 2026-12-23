@@ -1,5 +1,6 @@
 # Alertas de ponto (Sólides) no WhatsApp do RH — lê as batidas na Sólides a cada 30 min só nas janelas 8h–10h, 11h30–16h e 18h–19h,
 # e uma leitura completa às 23h. Às 9h30 e às 18h45 (seg–sáb, fora feriado) manda o resumo pelo número do RH (Evolution, instância "rh").
+# Também lê o status do backup diário (/opt/painelbs-backups/status) e avisa no WhatsApp se falhar ou atrasar.
 # Horário de cada pessoa: Hub People (função ponto_pessoas, chave própria). Não usa IA. Status (sem nomes) fica no Hub People (ponto_status).
 # Segredos: env.age (TANGERINO_AUTH, PONTO_CHAVE, PEOPLE_KEY, EVOLUTION_TOKEN, DESTINOS, ALERTA_ERROS). Ao mudar o ponto.py, suba PONTO_VERSAO.
 services:
@@ -11,7 +12,7 @@ services:
     environment:
       TZ: America/Sao_Paulo
       PYTHONUNBUFFERED: "1"
-      PONTO_VERSAO: "1.0"
+      PONTO_VERSAO: "1.1"
       PEOPLE_URL: https://dffysvjdsqppkpiavdry.supabase.co
       EVOLUTION_URL: http://127.0.0.1:8080
       EVOLUTION_INSTANCIA: rh
@@ -20,4 +21,5 @@ services:
     volumes:
       - /opt/painelbs/apps/ponto:/scripts:ro
       - /opt/painelbs-dados/ponto:/dados
+      - /opt/painelbs-backups/status:/backup-status:ro
     entrypoint: ["python3", "-I", "/scripts/ponto.py"]
