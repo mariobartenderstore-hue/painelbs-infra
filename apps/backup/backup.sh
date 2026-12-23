@@ -31,7 +31,8 @@ copiar() {
   fi
   find "$dir/banco" -name '*.dump' -mtime +14 -delete
   # anexos: lista do banco e baixa só o que falta ou mudou de tamanho
-  if psql "$CON" -At -F '|' -c "select bucket_id, name, coalesce(metadata->>'size','') from storage.objects where name not like '%.emptyFolderPlaceholder' and bucket_id <> 'backup-externo'" > "/tmp/lista_$nome" 2>>"$LOG"; then
+  # videos-produto fica fora: os clipes passam de 300 MB, não cabem na memória deste container e encheriam o disco
+  if psql "$CON" -At -F '|' -c "select bucket_id, name, coalesce(metadata->>'size','') from storage.objects where name not like '%.emptyFolderPlaceholder' and bucket_id not in ('backup-externo','videos-produto')" > "/tmp/lista_$nome" 2>>"$LOG"; then
     saida=$(python3 /scripts/espelhar.py "$ref" "$chave" "/tmp/lista_$nome" "$dir/arquivos" 2>&1)
     echo "$saida" >> "$LOG"
     novos=$(echo "$saida" | sed -n 's/.*anexos novos \([0-9]*\), erros \([0-9]*\).*/\1/p' | tail -1)
