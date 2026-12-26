@@ -11,8 +11,13 @@ services:
       PORT: "3000"
       HOST: 0.0.0.0
       NODE_ENV: production
+      # Entrada direta do WhatsApp: a Evolution entrega pela rede interna. Pelo endereço público, um
+      # reinício do painel vira 404 no Traefik e a Evolution desiste da mensagem; aqui ela tenta de novo.
+      PAINEL_URL_ENTRADA: http://painel-followup:3000/api/public/hooks/evolution
     mem_limit: 400m
-    networks: [traefik]
+    networks:
+      traefik:
+        aliases: [painel-followup]
     labels:
       traefik.enable: "true"
       traefik.docker.network: n8n-traefik_app_network
