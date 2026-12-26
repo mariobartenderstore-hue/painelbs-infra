@@ -21,6 +21,13 @@ jobs:
             for i in 1 2 3; do
               cod=$(curl -sS -o /tmp/r.txt -w '%{http_code}' --max-time 25 "$url" 2>/tmp/e.txt) || cod=sem-resposta
               case "$cod" in 2*|3*) echo "OK    $nome"; return 0 ;; esac
+              # A fila do n8n só trabalha das 8h às 22h (Brasília). Fora disso, "fila" parada é normal,
+              # desde que seja o único item em falha.
+              h=$(TZ=America/Sao_Paulo date +%H%M)
+              if [ "$cod" = 503 ] && { [ "$h" -ge 2200 ] || [ "$h" -lt 0815 ]; } &&
+                [ "$(grep -ao '"[a-z]*":"falha"' /tmp/r.txt)" = '"fila":"falha"' ]; then
+                echo "OK    $nome (fila fora do horário)"; return 0
+              fi
               [ "$i" -lt 3 ] && sleep 100
             done
             echo "::error title=$nome fora do ar::$nome respondeu $cod $(head -c 200 /tmp/r.txt | grep -ao '"[a-z]*":"falha"' | tr '\n' ' ')"
